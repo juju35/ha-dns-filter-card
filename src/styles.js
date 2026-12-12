@@ -73,9 +73,10 @@ export const DIALOG_STYLE = `
   .modal h3 .icon { width: 20px; height: 20px; color: var(--dnsf-warn); }
   .modal .hint { font-size: 13px; color: var(--secondary-text-color); line-height: 1.4; }
   .durations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .modal button.act { border: 0; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
-                      background: var(--secondary-background-color, rgba(127,127,127,.12)); color: var(--primary-text-color); }
-  .modal button.act:hover { background: color-mix(in srgb, var(--dnsf-warn) 20%, var(--secondary-background-color, transparent)); }
+  /* No filled button (ha-* charter): an outline on a see-through face. */
+  .modal button.act { border-radius: 18px; padding: 7px 9px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; box-sizing: border-box;
+                      background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); }
+  .modal button.act:hover { background: color-mix(in srgb, var(--dnsf-accent) 8%, transparent); border-color: color-mix(in srgb, var(--dnsf-accent) 40%, transparent); }
   .modal button.act:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
   .modal-actions { display: flex; justify-content: flex-end; margin-top: 2px; }
 `;
