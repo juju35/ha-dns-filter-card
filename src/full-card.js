@@ -28,14 +28,16 @@ export const FULL_STYLE = `
   .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
   .facts > span { display: inline-flex; align-items: center; gap: 5px; }
   .facts .icon { width: 14px; height: 14px; color: var(--secondary-text-color); }
-  /* Switch chips: glass, the icon in the accent color when on, never filled. */
+  /* Switch chips (ha-* charter, no filled button): an outline on a see-through face; off, grey text; on, an accent
+     outline, accent text and the icon in the accent color. */
   .switches { display: flex; flex-wrap: wrap; gap: 6px; }
-  .sw { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 13px; cursor: pointer;
-        background: var(--secondary-background-color, rgba(127,127,127,.08)); color: var(--secondary-text-color); box-sizing: border-box; }
+  .sw { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+        background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
+        color: var(--secondary-text-color); box-sizing: border-box; }
   .sw .icon { width: 16px; height: 16px; }
-  .sw.on { color: var(--primary-text-color); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dnsf-accent) 45%, transparent); }
+  .sw.on { color: color-mix(in srgb, var(--dnsf-accent) 40%, var(--primary-text-color, #212121)); border-color: color-mix(in srgb, var(--dnsf-accent) 60%, transparent); }
   .sw.on .icon { color: var(--dnsf-accent); }
-  .sw:hover { background: color-mix(in srgb, var(--dnsf-accent) 14%, var(--secondary-background-color, transparent)); }
+  .sw:not(:disabled):hover { background: color-mix(in srgb, var(--dnsf-accent) 8%, transparent); border-color: color-mix(in srgb, var(--dnsf-accent) 40%, transparent); }
   .sw:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
   .sw:disabled { cursor: default; opacity: .4; }
   .sw.warn-off:not(.on) .icon { color: var(--dnsf-warn); }

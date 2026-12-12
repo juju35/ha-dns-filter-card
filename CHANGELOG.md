@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.7 - 2026-12-10
+
+### Fixes
+- Translations: a card built before its language file had loaded, and not yet on the page (the masonry view adds its cards one by one, a cached view keeps them detached, the iOS app's cold start), stayed in English. Every card given a config is now redrawn once the file is in, attached or not. A file that fails to load is fetched again after 1, 2, 4, 8 then 16 s, and the language picked in Home Assistant is fetched at once along with the page's.
+- Buttons follow the ha-* charter: the switch chips and the pause popup's buttons (durations, Cancel) are outlined on a see-through face instead of a grey fill, a switch that is on with an accent outline, accent text and accent icon, 18 px radius, 13 px medium text; hover with a light accent face and outline.
+
 ## 1.4.6 - 2026-12-10
 
 ### Fixes
