@@ -49,6 +49,8 @@ export default {
   title: "Tytuł (opcjonalny, domyślnie nazwa instancji)",
   url: "URL interfejsu webowego (kliknięcie ikony nagłówka)",
   url_helper: "Automatycznie z Home Assistant, gdy puste (link „Odwiedź” urządzenia)",
+  advanced_blocking: "Aplikacja Advanced Blocking",
+  advanced_blocking_helper: "Filtrowanie przez aplikację Advanced Blocking Technitium zamiast wbudowanego blokowania serwera",
   show_stats: "Pokaż kafelki statystyk",
   show_title: "Pokaż tytuł",
   show_subtitle: "Pokaż podtytuł",

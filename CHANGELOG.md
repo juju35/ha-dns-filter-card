@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 - 2026-12-23
+
+### Features
+- Technitium DNS: new `advanced_blocking` option (YAML and visual editor) for servers filtered by the **Advanced Blocking** app. The native blocking switch, its pause buttons and the blocked zones are left out, so the card no longer says *Paused* while the app filters; the queries, blocked queries and ratio stay (#45).
+- With a switch of your own in `entities.protection`, the card shows the app's state and pauses or resumes it; the README has a ready-made one. A binary sensor there shows the state only, with nothing to press.
+
+### Fixes
+- Technitium DNS: with a blocking switch set in `entities.protection`, a pause no longer presses the integration's buttons, which act on native blocking only. The switch can be a helper too (`input_boolean`).
+
 ## 1.4.7 - 2026-12-10
 
 ### Fixes

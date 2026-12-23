@@ -49,6 +49,8 @@ export default {
   title: "Nosaukums (neobligāts, pēc noklusējuma instances nosaukums)",
   url: "Tīmekļa saskarnes URL (klikšķis uz galvenes ikonas)",
   url_helper: "Ja tukšs, automātiski no Home Assistant (ierīces saite „Apmeklēt”)",
+  advanced_blocking: "Lietotne Advanced Blocking",
+  advanced_blocking_helper: "Filtrēšana ar Technitium lietotni Advanced Blocking servera iebūvētās bloķēšanas vietā",
   show_stats: "Rādīt statistikas flīzes",
   show_title: "Rādīt virsrakstu",
   show_subtitle: "Rādīt apakšvirsrakstu",

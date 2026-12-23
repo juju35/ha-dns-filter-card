@@ -49,6 +49,8 @@ export default {
   title: "Titel (optional, standardmäßig der Instanzname)",
   url: "URL der Weboberfläche (Klick auf das Kopfzeilensymbol)",
   url_helper: "Wenn leer, automatisch aus Home Assistant (Link „Besuchen“ des Geräts)",
+  advanced_blocking: "App „Advanced Blocking“",
+  advanced_blocking_helper: "Filterung durch die App „Advanced Blocking“ von Technitium statt durch die native Blockierung des Servers",
   show_stats: "Statistikkacheln anzeigen",
   show_title: "Titel anzeigen",
   show_subtitle: "Untertitel anzeigen",

@@ -49,6 +49,8 @@ export default {
   title: "Naslov (neobvezno, privzeto ime primerka)",
   url: "URL spletnega vmesnika (klik na ikono v glavi)",
   url_helper: "Če je prazno, samodejno iz Home Assistanta (povezava »Obišči« naprave)",
+  advanced_blocking: "Aplikacija Advanced Blocking",
+  advanced_blocking_helper: "Filtriranje z aplikacijo Advanced Blocking za Technitium namesto vgrajenega blokiranja strežnika",
   show_stats: "Prikaži ploščice s statistiko",
   show_title: "Prikaži naslov",
   show_subtitle: "Prikaži podnaslov",

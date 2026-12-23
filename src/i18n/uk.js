@@ -49,6 +49,8 @@ export default {
   title: "Заголовок (необов'язково, типово ім'я екземпляра)",
   url: "URL вебінтерфейсу (клік на значок у заголовку)",
   url_helper: "Автоматично з Home Assistant, якщо порожньо (посилання «Відвідати» пристрою)",
+  advanced_blocking: "Застосунок Advanced Blocking",
+  advanced_blocking_helper: "Фільтрування застосунком Advanced Blocking для Technitium замість вбудованого блокування сервера",
   show_stats: "Показувати плитки статистики",
   show_title: "Показувати заголовок",
   show_subtitle: "Показувати підзаголовок",

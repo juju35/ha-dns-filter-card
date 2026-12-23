@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { ICONS } from "./core.js";
 import { esc, svgIcon } from "./helpers.js";
-import { discover, versionsOf } from "./entity-discovery.js";
+import { discover, readOnly, versionsOf } from "./entity-discovery.js";
 import { spark } from "./history.js";
 import { BASE_STYLE } from "./styles.js";
 import { DnsFilterBase } from "./base-card.js";
@@ -25,6 +25,7 @@ export const FULL_STYLE = `
   .stat .v { font-size: 20px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums;
              color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); }
   .s-queries { --c: var(--dnsf-info); } .s-blocked { --c: var(--dnsf-crit); } .s-ratio { --c: var(--dnsf-warn); } .s-fourth { --c: var(--dnsf-ok); }
+  .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
   .facts > span { display: inline-flex; align-items: center; gap: 5px; }
   .facts .icon { width: 14px; height: 14px; color: var(--secondary-text-color); }
@@ -113,7 +114,7 @@ export class DnsFilterCard extends DnsFilterBase {
     const chips = [];
     const chip = (id, icon, label, extra = "") => {
       const s = this._s(id);
-      if (!s) return;
+      if (!s || readOnly(id)) return;
       const on = s.state === "on";
       const disabled = s.state === "unavailable" ? " disabled" : "";
       const text = esc(this._t(label));
@@ -132,7 +133,7 @@ export class DnsFilterCard extends DnsFilterBase {
       chip(e.query_log, ICONS.log, "query_log");
     } else {
       const s = this._s(e.protection);
-      if (s) {
+      if (s && !readOnly(e.protection)) {
         const on = s.state === "on";
         const disabled = s.state === "unavailable" ? " disabled" : "";
         const label = esc(this._t(on ? "pause" : "resume"));

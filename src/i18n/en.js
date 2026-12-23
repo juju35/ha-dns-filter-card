@@ -50,6 +50,8 @@ export default {
   title: "Title (optional, defaults to the instance name)",
   url: "Web interface URL (click on the header icon)",
   url_helper: "Automatic from Home Assistant when empty (the device's « Visit » link)",
+  advanced_blocking: "Advanced Blocking app",
+  advanced_blocking_helper: "Filtering by Technitium's Advanced Blocking app instead of the server's native blocking",
   show_stats: "Show statistics tiles",
   show_title: "Show title",
   show_subtitle: "Show subtitle",

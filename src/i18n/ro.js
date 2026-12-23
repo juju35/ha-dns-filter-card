@@ -49,6 +49,8 @@ export default {
   title: "Titlu (opțional, implicit numele instanței)",
   url: "URL-ul interfeței web (clic pe pictograma antetului)",
   url_helper: "Automat din Home Assistant dacă este gol (linkul „Vizitează” al dispozitivului)",
+  advanced_blocking: "Aplicația Advanced Blocking",
+  advanced_blocking_helper: "Filtrare prin aplicația Advanced Blocking din Technitium în locul blocării native a serverului",
   show_stats: "Afișează plăcuțele de statistici",
   show_title: "Afișează titlul",
   show_subtitle: "Afișează subtitlul",

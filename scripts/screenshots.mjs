@@ -94,6 +94,7 @@ for (const mock of ["adguard", "pihole", "technitium"]) {
 }
 for (const theme of ["light", "dark"]) {
   const sfx = theme === "dark" ? "-dark" : "";
+  shots.push({ file: `card-technitium-advanced${sfx}`, type: "dns-filter-card", theme, width: 460, config: { advanced_blocking: true, entities: { protection: "switch.advanced_blocking" } }, mock: "technitium" });
   shots.push({ file: `mini-card-zoom${sfx}`, type: "dns-filter-mini-card", theme, width: 460, config: {}, mock: "adguard", zoom: true });
   shots.push({ file: `pause${sfx}`, type: "dns-filter-card", theme, width: 460, config: {}, mock: "pihole", pause: true });
 }

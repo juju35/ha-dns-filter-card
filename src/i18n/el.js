@@ -49,6 +49,8 @@ export default {
   title: "Τίτλος (προαιρετικός, από προεπιλογή το όνομα της εγκατάστασης)",
   url: "URL της διεπαφής ιστού (κλικ στο εικονίδιο της κεφαλίδας)",
   url_helper: "Αν είναι κενό, αυτόματα από το Home Assistant (σύνδεσμος «Επίσκεψη» της συσκευής)",
+  advanced_blocking: "Εφαρμογή Advanced Blocking",
+  advanced_blocking_helper: "Φιλτράρισμα από την εφαρμογή Advanced Blocking του Technitium αντί για τον ενσωματωμένο αποκλεισμό του διακομιστή",
   show_stats: "Εμφάνιση πλακιδίων στατιστικών",
   show_title: "Εμφάνιση τίτλου",
   show_subtitle: "Εμφάνιση υπότιτλου",

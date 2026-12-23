@@ -49,6 +49,8 @@ export default {
   title: "Naslov (opciono, podrazumevano je naziv instance)",
   url: "URL veb interfejsa (klik na ikonu zaglavlja)",
   url_helper: "Ako je prazno, automatski iz Home Assistant-a (veza „Poseti“ uređaja)",
+  advanced_blocking: "Aplikacija Advanced Blocking",
+  advanced_blocking_helper: "Filtriranje preko aplikacije Advanced Blocking za Technitium umesto ugrađenog blokiranja servera",
   show_stats: "Prikaži pločice statistike",
   show_title: "Prikaži naslov",
   show_subtitle: "Prikaži podnaslov",

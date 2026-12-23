@@ -54,7 +54,7 @@ The cards are built on top of the [AdGuard Home](https://www.home-assistant.io/i
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/images/adguard.svg" alt="" width="16"> [AdGuard Home](https://www.home-assistant.io/integrations/adguard/) (built in) | DNS queries, blocked, blocked ratio, average processing time, parental control / safe browsing / safe search counters, rules count (sensor disabled by default), protection status, the six setting switches, filter lists refresh, AdGuard Home version and update |
 | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/images/pihole.svg" alt="" width="16"> [Pi-hole](https://www.home-assistant.io/integrations/pi_hole/) (built in, v5 and v6) | DNS queries, blocked, blocked ratio, domains on lists, clients, unique domains, cached and forwarded queries, seen clients, blocking status, pause / resume, Core / FTL / Web versions and updates |
-| <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/images/technitium.svg" alt="" width="16"> [Technitium DNS](https://github.com/Atlas-Commons/home-assistant-technitiumdns) (Marketplace, `technitiumdns`) | Total and blocked queries, blocked ratio (worked out from both), blocked zones, clients, cached and recursive queries, ad blocking switch, pause with its "Disable Ad Blocking for …" buttons (5 min to 1 day) / resume |
+| <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/images/technitium.svg" alt="" width="16"> [Technitium DNS](https://github.com/Atlas-Commons/home-assistant-technitiumdns) (Marketplace, `technitiumdns`) | Total and blocked queries, blocked ratio (worked out from both), blocked zones, clients, cached and recursive queries, ad blocking switch, pause with its "Disable Ad Blocking for …" buttons (5 min to 1 day) / resume; the [Advanced Blocking](#technitium-dns-advanced-blocking) app with `advanced_blocking` |
 
 Several instances are supported, and the integrations can be mixed: pick the instance in the visual editor.
 
@@ -154,7 +154,93 @@ language: fr
 | `show_versions` | both | `true` | Versions in the footer (Pi-hole: Core, FTL, Web; the single AdGuard Home version sits in the subtitle) |
 | `zoom` | mini | `true` | Detail button at the top right: switches to the full card and back (`false` removes it). The full card's options (`show_stats`, `show_details`, `show_switches`, `show_versions`…) set the detailed view, and can be set on the mini card too, in YAML or in its visual editor |
 | `entities` | both | — | Sensors (and the blocking switch) of your choice, replacing the ones found: `queries`, `blocked`, `ratio`, `speed`, `domains`, `clients`, `unique_domains`, `cached`, `forwarded`, `protection`, `status`. For example `entities: { ratio: sensor.my_blocked_ratio }`. YAML only (the visual editor keeps it) |
+| `advanced_blocking` | both | `false` | Technitium DNS: the filtering is done by its **Advanced Blocking** app, not by the native blocking. See [Technitium DNS: Advanced Blocking](#technitium-dns-advanced-blocking) |
 | `language` | both | Auto | Force language: `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
+
+### Technitium DNS: Advanced Blocking
+
+Technitium's **Advanced Blocking** app filters on its own, whatever the server's native blocking. With `advanced_blocking: true` the card leaves out what is about native blocking (the integration's ad blocking switch, its "Disable Ad Blocking for …" buttons, the blocked zones). The queries, the blocked queries and the ratio stay: the server counts what the app blocks.
+
+```yaml
+type: custom:dns-filter-card
+advanced_blocking: true
+```
+
+The Technitium DNS integration gives no entity for the app, so its state is unknown and the status pill only says *Advanced Blocking*. To see the state and pause or resume from the card, give it a switch of your own:
+
+```yaml
+type: custom:dns-filter-card
+advanced_blocking: true
+entities:
+  protection: switch.advanced_blocking
+```
+
+To see the state only, without anything that writes to the server, set a binary sensor instead (the `rest` part of the package below is enough): `protection: binary_sensor.advanced_blocking_state`.
+
+<details>
+<summary>A switch for the Advanced Blocking app, as a Home Assistant package</summary>
+
+It reads and writes `enableBlocking` in the app's configuration through the server's API. The token needs the **Apps: View** and **Apps: Modify** permissions; put `technitium_authorization: "Bearer YOUR_TOKEN"` in `secrets.yaml` and set the server's address. Turning the switch writes the app's whole configuration again, as the API offers nothing smaller, and only when the state changes: keep a copy of it first (comments in it are not supported).
+
+```yaml
+rest:
+  - resource: "http://192.168.1.4:5380/api/apps/config/get?name=Advanced%20Blocking"
+    headers:
+      Authorization: !secret technitium_authorization
+    scan_interval: 30
+    binary_sensor:
+      - name: Advanced Blocking state
+        unique_id: technitium_advanced_blocking_state
+        value_template: "{{ (value_json.response.config | from_json).enableBlocking | default(true) }}"
+
+rest_command:
+  technitium_app_get:
+    url: "http://192.168.1.4:5380/api/apps/config/get?name=Advanced%20Blocking"
+    headers:
+      Authorization: !secret technitium_authorization
+  technitium_app_set:
+    url: "http://192.168.1.4:5380/api/apps/config/set?name=Advanced%20Blocking"
+    method: post
+    headers:
+      Authorization: !secret technitium_authorization
+    content_type: "application/x-www-form-urlencoded"
+    payload: "config={{ config | to_json(pretty_print=true) | urlencode }}"
+
+script:
+  technitium_advanced_blocking:
+    fields:
+      enabled:
+        selector:
+          boolean:
+    sequence:
+      - action: rest_command.technitium_app_get
+        response_variable: app
+      - condition: template
+        value_template: "{{ app.status == 200 and app.content.status == 'ok' and (app.content.response.config | from_json).enableBlocking | default(true) != enabled }}"
+      - action: rest_command.technitium_app_set
+        data:
+          config: "{{ dict(app.content.response.config | from_json, enableBlocking=enabled) }}"
+      - action: homeassistant.update_entity
+        target:
+          entity_id: binary_sensor.advanced_blocking_state
+
+template:
+  - switch:
+      - name: Advanced Blocking
+        unique_id: technitium_advanced_blocking
+        state: "{{ is_state('binary_sensor.advanced_blocking_state', 'on') }}"
+        availability: "{{ has_value('binary_sensor.advanced_blocking_state') }}"
+        turn_on:
+          action: script.technitium_advanced_blocking
+          data:
+            enabled: true
+        turn_off:
+          action: script.technitium_advanced_blocking
+          data:
+            enabled: false
+```
+
+</details>
 
 ## Screenshots
 
@@ -206,6 +292,12 @@ Mini card zoomed in with its detail button (top right, click it again or anywher
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/screenshots/card-technitium.png" alt="technitium card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/screenshots/card-technitium-dark.png" alt="technitium card dark" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/screenshots/mini-card-technitium.png" alt="technitium mini card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/screenshots/mini-card-technitium-dark.png" alt="technitium mini card dark" width="400"> |
+
+With the Advanced Blocking app and a switch of your own:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/screenshots/card-technitium-advanced.png" alt="technitium advanced blocking card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-dns-filter-card/main/screenshots/card-technitium-advanced-dark.png" alt="technitium advanced blocking card dark" width="400"> |
 
 The pause popup (Pi-hole), at the top of the card:
 
