@@ -301,6 +301,12 @@ test("Technitium DNS: advanced_blocking leaves native blocking out, with or with
     ["input_boolean", "turn_off", { entity_id: "input_boolean.advanced" }],
     ["input_boolean", "turn_on", { entity_id: "input_boolean.advanced" }],
   ]);
+  // The server's own switch, its pause buttons disabled: still asked first.
+  const native = make({});
+  native._hass.entities = Object.fromEntries(Object.entries(hass.entities).filter(([id]) => !id.startsWith("button.")));
+  native._protectionClick();
+  assert.equal(native._dialog, true);
+  assert.equal(calls.length, 2);
   // The other brands ignore the option.
   const pi = new DnsFilterCard();
   pi._config = { advanced_blocking: true };

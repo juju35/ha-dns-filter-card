@@ -188,8 +188,8 @@ export class DnsFilterBase extends HTMLElement {
   _openPause() {
     const sw = this._dev().e.protection;
     if (!sw || this._s(sw)?.state === "unavailable") return;
-    // No timed pause (Technitium DNS with a switch of the user's choice): nothing to pick, turned off at once.
-    if (this._pauseMinutes().every((m) => m === 0)) return this._pause(0);
+    // A switch of the user's choice has no timed pause (Technitium DNS): nothing to pick, turned off at once.
+    if (this._config.entities?.protection && this._pauseMinutes().every((m) => m === 0)) return this._pause(0);
     this._dialog = true;
     window.addEventListener("keydown", this._onKey);
     this._update();
