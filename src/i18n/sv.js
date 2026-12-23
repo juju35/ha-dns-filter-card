@@ -49,6 +49,8 @@ export default {
   title: "Titel (valfri, som standard instansens namn)",
   url: "URL till webbgränssnittet (klick på rubrikikonen)",
   url_helper: "Automatiskt från Home Assistant om tomt (enhetens « Besök »-länk)",
+  advanced_blocking: "Appen Advanced Blocking",
+  advanced_blocking_helper: "Filtrering med Technitiums app Advanced Blocking i stället för serverns inbyggda blockering",
   show_stats: "Visa statistikrutor",
   show_title: "Visa rubrik",
   show_subtitle: "Visa underrubrik",

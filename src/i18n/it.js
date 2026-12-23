@@ -49,6 +49,8 @@ export default {
   title: "Titolo (facoltativo, per impostazione predefinita il nome dell'istanza)",
   url: "URL dell'interfaccia web (clic sull'icona dell'intestazione)",
   url_helper: "Automatico da Home Assistant se vuoto (link « Visita » del dispositivo)",
+  advanced_blocking: "App Advanced Blocking",
+  advanced_blocking_helper: "Filtro tramite l'app Advanced Blocking di Technitium invece del blocco nativo del server",
   show_stats: "Mostra i riquadri delle statistiche",
   show_title: "Mostra il titolo",
   show_subtitle: "Mostra il sottotitolo",

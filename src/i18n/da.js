@@ -49,6 +49,8 @@ export default {
   title: "Titel (valgfri, som standard instansens navn)",
   url: "URL til webgrænsefladen (klik på ikonet i overskriften)",
   url_helper: "Automatisk fra Home Assistant når tom (enhedens « Besøg »-link)",
+  advanced_blocking: "Appen Advanced Blocking",
+  advanced_blocking_helper: "Filtrering med Technitiums app Advanced Blocking i stedet for serverens indbyggede blokering",
   show_stats: "Vis statistikfelter",
   show_title: "Vis titel",
   show_subtitle: "Vis undertitel",

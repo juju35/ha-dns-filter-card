@@ -49,6 +49,8 @@ export default {
   title: "Titel (optioneel, standaard de naam van de instantie)",
   url: "URL van de webinterface (klik op het koppictogram)",
   url_helper: "Automatisch uit Home Assistant indien leeg (link « Bezoeken » van het apparaat)",
+  advanced_blocking: "App Advanced Blocking",
+  advanced_blocking_helper: "Filteren met de app Advanced Blocking van Technitium in plaats van de ingebouwde blokkering van de server",
   show_stats: "Statistiektegels tonen",
   show_title: "Titel tonen",
   show_subtitle: "Ondertitel tonen",

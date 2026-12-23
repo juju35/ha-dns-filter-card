@@ -83,6 +83,8 @@ export const technitium = registryMock(
     ["button.technitium_disable_ad_blocking_for_1_day", undefined, "unknown", { name: "Disable Ad Blocking for 1 Day" }],
   ]
 );
+// A switch of the user's own for the Advanced Blocking app (README): no device, not of the integration.
+technitium.states["switch.advanced_blocking"] = { entity_id: "switch.advanced_blocking", state: "on", attributes: { friendly_name: "Advanced Blocking" } };
 technitium.devices.dhcp_laptop = { id: "dhcp_laptop", name: "laptop", manufacturer: "Technitium", model: "DHCP Device" };
 technitium.entities["sensor.laptop_ip_address"] = { entity_id: "sensor.laptop_ip_address", platform: "technitiumdns", device_id: "dhcp_laptop" };
 technitium.states["sensor.laptop_ip_address"] = { entity_id: "sensor.laptop_ip_address", state: "192.168.1.50", attributes: { friendly_name: "laptop IP Address" } };

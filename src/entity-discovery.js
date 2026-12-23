@@ -159,6 +159,22 @@ export const discover = (hass, deviceId) => {
   return first;
 };
 
+// Technitium's Advanced Blocking app (`advanced_blocking: true`) filters on its own, whatever the server's native
+// blocking: the integration's switch, pause buttons and blocked zones, all about native blocking, are left out. The
+// queries the app blocks are in the server's blocked queries. One stable result per instance, like withEntities.
+export const ADVANCED_BLOCKING = "Advanced Blocking";
+export const withAdvancedCache = new WeakMap();
+export const withAdvanced = (dev, on) => {
+  if (on !== true || dev?.brand !== "technitium" || !dev.deviceId) return dev;
+  let result = withAdvancedCache.get(dev);
+  if (!result) {
+    const { protection, domains, ...e } = dev.e;
+    result = { ...dev, e, pauses: {}, advanced: true };
+    withAdvancedCache.set(dev, result);
+  }
+  return result;
+};
+
 // The `entities` option: sensors and switches of the user's choice for the card's slots (queries, blocked, ratio,
 // protection…), replacing the ones found. One result per instance and option, a stable object while neither changes.
 export const ENTITY_SLOTS = ["queries", "blocked", "ratio", "speed", "domains", "clients", "unique_domains", "cached", "forwarded", "protection", "status"];
@@ -172,6 +188,8 @@ export const withEntities = (dev, entities) => {
   const hit = withEntitiesCache.get(dev);
   if (hit?.key === key) return hit.result;
   const result = { ...dev, e: { ...dev.e, ...Object.fromEntries(own.map((k) => [k, entities[k]])) } };
+  // Technitium's pause buttons act on its own switch, not on one of the user's choice.
+  if (dev.brand === "technitium" && own.includes("protection")) result.pauses = {};
   withEntitiesCache.set(dev, { key, result });
   return result;
 };

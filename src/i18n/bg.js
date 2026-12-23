@@ -49,6 +49,8 @@ export default {
   title: "Заглавие (по избор, по подразбиране името на инстанцията)",
   url: "URL на уеб интерфейса (клик върху иконата в заглавието)",
   url_helper: "Автоматично от Home Assistant, ако е празно (връзката „Посети“ на устройството)",
+  advanced_blocking: "Приложение Advanced Blocking",
+  advanced_blocking_helper: "Филтриране чрез приложението Advanced Blocking на Technitium вместо вграденото блокиране на сървъра",
   show_stats: "Покажи плочките със статистика",
   show_title: "Показване на заглавието",
   show_subtitle: "Показване на подзаглавието",

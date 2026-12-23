@@ -49,6 +49,8 @@ export default {
   title: "Cím (nem kötelező, alapértelmezés szerint a példány neve)",
   url: "A webes felület URL-je (kattintás a fejléc ikonjára)",
   url_helper: "Ha üres, automatikusan a Home Assistantból (az eszköz „Megtekintés” hivatkozása)",
+  advanced_blocking: "Advanced Blocking alkalmazás",
+  advanced_blocking_helper: "Szűrés a Technitium Advanced Blocking alkalmazásával a kiszolgáló beépített blokkolása helyett",
   show_stats: "Statisztikai csempék megjelenítése",
   show_title: "Cím megjelenítése",
   show_subtitle: "Alcím megjelenítése",

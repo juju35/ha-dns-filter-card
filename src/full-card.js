@@ -25,6 +25,7 @@ export const FULL_STYLE = `
   .stat .v { font-size: 20px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums;
              color: color-mix(in srgb, var(--c) 55%, var(--primary-text-color, #212121)); }
   .s-queries { --c: var(--dnsf-info); } .s-blocked { --c: var(--dnsf-crit); } .s-ratio { --c: var(--dnsf-warn); } .s-fourth { --c: var(--dnsf-ok); }
+  .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
   .facts > span { display: inline-flex; align-items: center; gap: 5px; }
   .facts .icon { width: 14px; height: 14px; color: var(--secondary-text-color); }

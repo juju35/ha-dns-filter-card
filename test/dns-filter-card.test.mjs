@@ -269,6 +269,45 @@ test("Technitium DNS: its server's entities by their fixed names, the ratio work
   );
 });
 
+test("Technitium DNS: advanced_blocking leaves native blocking out, with or without a switch of one's own (#45)", async () => {
+  const hass = hassOf(technitium);
+  const calls = [];
+  const make = (config, states = {}) => {
+    const el = new DnsFilterCard();
+    el._config = config;
+    el._hass = { ...hass, states: { ...hass.states, ...states }, callService: (d, s, data) => calls.push([d, s, data]) };
+    return el;
+  };
+  // Native blocking off, as the app recommends: not "Paused", no pause nor resume, no blocked zones.
+  const bare = make({ advanced_blocking: true }, { "switch.technitium_enable_ad_blocking": { state: "off", attributes: {} } });
+  const html = bare._render();
+  assert.match(html, /class="chip na"[^>]*title="Advanced Blocking · Unknown"/);
+  assert.match(html, /class="banner st-on/);
+  assert.doesNotMatch(html, /data-action="(protection|pause|resume)"|data-key="domains"|>Paused</);
+  assert.match(html, /data-key="blocked" data-entity="sensor\.technitium_blocked_queries"/);
+  assert.equal(bare._dev(), bare._dev(), "a stable instance: no redraw on every state change");
+  // A switch of one's own: its state, paused at once (no timed pause) and resumed.
+  const config = { advanced_blocking: true, entities: { protection: "input_boolean.advanced" } };
+  const on = make(config, { "input_boolean.advanced": { state: "on", attributes: {} } });
+  assert.match(on._render(), /class="chip clickable ok"/);
+  assert.match(make({ ...config, illustration: false }, { "input_boolean.advanced": { state: "on", attributes: {} } })._render(), /Technitium DNS · Advanced Blocking/);
+  on._protectionClick();
+  assert.ok(!on._dialog);
+  const off = make(config, { "input_boolean.advanced": { state: "off", attributes: {} } });
+  assert.match(off._render(), /data-action="resume"/);
+  off._protectionClick();
+  await new Promise((r) => setTimeout(r, 0));
+  eq(calls, [
+    ["input_boolean", "turn_off", { entity_id: "input_boolean.advanced" }],
+    ["input_boolean", "turn_on", { entity_id: "input_boolean.advanced" }],
+  ]);
+  // The other brands ignore the option.
+  const pi = new DnsFilterCard();
+  pi._config = { advanced_blocking: true };
+  pi._hass = hassOf(pihole);
+  assert.match(pi._render(), /data-action="pause"/);
+});
+
 test("Technitium DNS: a server whose model was renamed is still found by its total queries sensor, DHCP clients still left out", () => {
   const hass = hassOf(technitium);
   hass.devices = { ...hass.devices, technitium_1: { ...hass.devices.technitium_1, model: "Technitium DNS Server v14" } };

@@ -49,6 +49,8 @@ export default {
   title: "Název (volitelný, výchozí je název instance)",
   url: "URL webového rozhraní (kliknutí na ikonu záhlaví)",
   url_helper: "Je-li prázdné, automaticky z Home Assistanta (odkaz „Navštívit“ zařízení)",
+  advanced_blocking: "Aplikace Advanced Blocking",
+  advanced_blocking_helper: "Filtrování aplikací Advanced Blocking pro Technitium místo vestavěného blokování serveru",
   show_stats: "Zobrazit dlaždice statistik",
   show_title: "Zobrazit název",
   show_subtitle: "Zobrazit podnázev",

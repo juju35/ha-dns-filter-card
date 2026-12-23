@@ -35,6 +35,8 @@ export class DnsFilterEditorBase extends HTMLElement {
       { name: "device", selector: { select: { mode: "dropdown", custom_value: true, options: this._hass ? listDevices(this._hass) : [] } } },
       { name: "title", selector: { text: {} } },
       { name: "url", selector: { text: { type: "url" } } },
+      // Technitium DNS only: its Advanced Blocking app.
+      ...(this._hass && discover(this._hass, this._config.device).brand === "technitium" ? [{ name: "advanced_blocking", selector: { boolean: {} } }] : []),
       { type: "grid", name: "", schema: this.constructor.toggles.map((name) => ({ name, selector: { boolean: {} } })) },
       {
         name: "illustration_theme",
@@ -87,7 +89,7 @@ export class DnsFilterEditorBase extends HTMLElement {
         const config = { ...ev.detail.value };
         for (const [k, v] of Object.entries(config)) {
           // Keep the YAML minimal: drop empty values and toggles left at their default (true).
-          if (v === "" || v === undefined || v === null || (this.constructor.toggles.includes(k) && v === true) || (k === "illustration_theme" && v === "auto"))
+          if (v === "" || v === undefined || v === null || (this.constructor.toggles.includes(k) && v === true) || (k === "illustration_theme" && v === "auto") || (k === "advanced_blocking" && v === false))
             delete config[k];
         }
         this._config = config;

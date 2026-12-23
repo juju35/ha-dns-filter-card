@@ -4,7 +4,7 @@
 import { ICONS } from "./core.js";
 import { BRAND_NAMES, BRAND_SITES, NO_VALUE, esc, fmtInt, fmtLang, fmtMs, fmtPct, fmtShort, headerIcon, num, svgIcon, t, webUrl } from "./helpers.js";
 import { BANNER_STYLE, dnsfIsNight, dnsfSceneSvg, textWidth } from "./illustrated-header.js";
-import { discover, protectionOf, versionsOf, withEntities } from "./entity-discovery.js";
+import { ADVANCED_BLOCKING, discover, protectionOf, versionsOf, withAdvanced, withEntities } from "./entity-discovery.js";
 import { fireMoreInfo, morph, sameSig } from "./dom-patching.js";
 import { HIST_REFRESH, HIST_WINDOW, histPoints } from "./history.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, PAUSE_MINUTES, hms, isOutside, watchOutside } from "./styles.js";
@@ -137,7 +137,12 @@ export class DnsFilterBase extends HTMLElement {
   _toggle(entityId) {
     const s = this._s(entityId);
     if (!s || s.state === "unavailable") return;
-    this._call("switch", "toggle", { entity_id: entityId });
+    this._switch("toggle", entityId);
+  }
+
+  // The blocking switch can be a helper of the user's choice (`entities.protection`): called through its own domain.
+  _switch(service, entityId) {
+    this._call(entityId.split(".")[0], service, { entity_id: entityId });
   }
 
   // Pi-hole: pause blocking for a while (pi_hole.disable with a duration), or until resumed (switch off). Technitium
@@ -149,7 +154,7 @@ export class DnsFilterBase extends HTMLElement {
     if (minutes > 0 && dev.brand === "technitium") {
       if (dev.pauses?.[minutes]) this._call("button", "press", { entity_id: dev.pauses[minutes] });
     } else if (minutes > 0) this._call("pi_hole", "disable", { entity_id: sw, duration: hms(minutes) });
-    else this._call("switch", "turn_off", { entity_id: sw });
+    else this._switch("turn_off", sw);
   }
 
   // The pause durations offered: Pi-hole's, or the buttons Technitium DNS has; until resumed last.
@@ -161,7 +166,7 @@ export class DnsFilterBase extends HTMLElement {
 
   _resume() {
     const sw = this._dev().e.protection;
-    if (sw) this._call("switch", "turn_on", { entity_id: sw });
+    if (sw) this._switch("turn_on", sw);
   }
 
   // A click on the status pill acts like the blocking controls: AdGuard Home toggles its protection switch,
@@ -183,6 +188,8 @@ export class DnsFilterBase extends HTMLElement {
   _openPause() {
     const sw = this._dev().e.protection;
     if (!sw || this._s(sw)?.state === "unavailable") return;
+    // No timed pause (Technitium DNS with a switch of the user's choice): nothing to pick, turned off at once.
+    if (this._pauseMinutes().every((m) => m === 0)) return this._pause(0);
     this._dialog = true;
     window.addEventListener("keydown", this._onKey);
     this._update();
@@ -242,7 +249,7 @@ export class DnsFilterBase extends HTMLElement {
   }
 
   _dev() {
-    return withEntities(discover(this._hass, this._config.device), this._config.entities);
+    return withEntities(withAdvanced(discover(this._hass, this._config.device), this._config.advanced_blocking), this._config.entities);
   }
 
   _t(key) {
@@ -334,7 +341,8 @@ export class DnsFilterBase extends HTMLElement {
   // Status pill text and class from the protection state.
   _status(dev) {
     const p = protectionOf(this._hass, dev);
-    if (!p) return null;
+    // Advanced Blocking without a switch: the integration does not tell its state, the pill only names it.
+    if (!p) return dev.advanced ? { id: null, state: "unknown", cls: "na", text: ADVANCED_BLOCKING } : null;
     if (NO_VALUE.has(p.state)) return { ...p, cls: "na", text: this._t(p.state) };
     if (p.state === "on") return { ...p, cls: "ok", text: this._t("status_on") };
     return { ...p, cls: "warn", text: this._t(dev.brand === "adguard" ? "status_off" : "status_paused") };
@@ -342,6 +350,7 @@ export class DnsFilterBase extends HTMLElement {
 
   // Tooltip of the status pill: what a click does (the state itself is the pill's text).
   _statusAction(dev, status) {
+    if (!status.id) return `${status.text} · ${this._t(status.state)}`;
     if (NO_VALUE.has(status.state)) return status.text;
     if (dev.brand === "adguard") return `${status.text} · ${this._t(status.state === "on" ? "protection_off" : "protection_on")}`;
     return `${status.text} · ${this._t(status.state === "on" ? "pause" : "resume")}`;
@@ -352,19 +361,21 @@ export class DnsFilterBase extends HTMLElement {
     const status = this._status(dev);
     const name = c.title || dev.info?.name || BRAND_NAMES[dev.brand];
     const versions = versionsOf(this._hass, dev);
-    const sub = [BRAND_NAMES[dev.brand], !this._compactHeader() && versions[0] ? versions[0].version : null].filter(Boolean).join(" · ");
+    const sub = [BRAND_NAMES[dev.brand], dev.advanced && status?.id ? ADVANCED_BLOCKING : null, !this._compactHeader() && versions[0] ? versions[0].version : null].filter(Boolean).join(" · ");
     const href = webUrl(c.url) || webUrl(dev.info?.url) || BRAND_SITES[dev.brand];
     const title = webUrl(c.url) || webUrl(dev.info?.url) ? this._t("open_ui") : this._t("open_brand").replace("{brand}", BRAND_NAMES[dev.brand]);
     const link = `<a class="brand-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(title)}">${headerIcon(status?.cls ?? "na", dev.brand)}</a>`;
     const chip = status
-      ? `<span class="chip clickable ${status.cls}" role="button" tabindex="0" data-action="protection" title="${esc(this._statusAction(dev, status))}" aria-label="${esc(
+      ? `<span class="chip ${status.id ? "clickable " : ""}${status.cls}"${status.id ? ' role="button" tabindex="0" data-action="protection"' : ""} title="${esc(this._statusAction(dev, status))}" aria-label="${esc(
           status.text
         )}"><span class="dot"></span><span class="txt">${esc(status.text)}</span></span>`
       : "";
     if (c.illustration !== false) {
       // The illustrated banner: the requests through the shield, the protection state and the blocked count.
-      const st = !status || NO_VALUE.has(status.state) ? "na" : status.state === "on" ? "on" : "off";
       const blocked = this._n("blocked");
+      // Advanced Blocking without a switch: at work when queries are blocked.
+      const known = status && !status.id && blocked > 0 ? "on" : status?.state;
+      const st = !status || NO_VALUE.has(known) ? "na" : known === "on" ? "on" : "off";
       const short = blocked === null ? "" : fmtShort(blocked, this._loc());
       // The blocked count, and on the full card the single AdGuard Home version (Pi-hole's are in the footer).
       const count = [
