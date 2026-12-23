@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { ICONS } from "./core.js";
 import { esc, svgIcon } from "./helpers.js";
-import { discover, versionsOf } from "./entity-discovery.js";
+import { discover, readOnly, versionsOf } from "./entity-discovery.js";
 import { spark } from "./history.js";
 import { BASE_STYLE } from "./styles.js";
 import { DnsFilterBase } from "./base-card.js";
@@ -114,7 +114,7 @@ export class DnsFilterCard extends DnsFilterBase {
     const chips = [];
     const chip = (id, icon, label, extra = "") => {
       const s = this._s(id);
-      if (!s) return;
+      if (!s || readOnly(id)) return;
       const on = s.state === "on";
       const disabled = s.state === "unavailable" ? " disabled" : "";
       const text = esc(this._t(label));
@@ -133,7 +133,7 @@ export class DnsFilterCard extends DnsFilterBase {
       chip(e.query_log, ICONS.log, "query_log");
     } else {
       const s = this._s(e.protection);
-      if (s) {
+      if (s && !readOnly(e.protection)) {
         const on = s.state === "on";
         const disabled = s.state === "unavailable" ? " disabled" : "";
         const label = esc(this._t(on ? "pause" : "resume"));

@@ -301,6 +301,12 @@ test("Technitium DNS: advanced_blocking leaves native blocking out, with or with
     ["input_boolean", "turn_off", { entity_id: "input_boolean.advanced" }],
     ["input_boolean", "turn_on", { entity_id: "input_boolean.advanced" }],
   ]);
+  // A binary sensor: its state alone, nothing to press.
+  const seen = make({ advanced_blocking: true, entities: { protection: "binary_sensor.advanced" } }, { "binary_sensor.advanced": { state: "on", attributes: {} } });
+  assert.match(seen._render(), /class="chip ok"[^>]*title="Protection on"/);
+  assert.doesNotMatch(seen._render(), /data-action="(protection|pause|resume)"/);
+  seen._protectionClick();
+  assert.equal(calls.length, 2);
   // The server's own switch, its pause buttons disabled: still asked first.
   const native = make({});
   native._hass.entities = Object.fromEntries(Object.entries(hass.entities).filter(([id]) => !id.startsWith("button.")));

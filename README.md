@@ -175,10 +175,12 @@ entities:
   protection: switch.advanced_blocking
 ```
 
+To see the state only, without anything that writes to the server, set a binary sensor instead (the `rest` part of the package below is enough): `protection: binary_sensor.advanced_blocking_state`.
+
 <details>
 <summary>A switch for the Advanced Blocking app, as a Home Assistant package</summary>
 
-It reads and writes `enableBlocking` in the app's configuration through the server's API. The token needs the **Apps: View** and **Apps: Modify** permissions; put `technitium_authorization: "Bearer YOUR_TOKEN"` in `secrets.yaml` and set the server's address. Turning the switch writes the app's configuration again: keep a copy of it first (comments in it are not supported).
+It reads and writes `enableBlocking` in the app's configuration through the server's API. The token needs the **Apps: View** and **Apps: Modify** permissions; put `technitium_authorization: "Bearer YOUR_TOKEN"` in `secrets.yaml` and set the server's address. Turning the switch writes the app's whole configuration again, as the API offers nothing smaller, and only when the state changes: keep a copy of it first (comments in it are not supported).
 
 ```yaml
 rest:
@@ -214,7 +216,7 @@ script:
       - action: rest_command.technitium_app_get
         response_variable: app
       - condition: template
-        value_template: "{{ app.status == 200 and app.content.status == 'ok' }}"
+        value_template: "{{ app.status == 200 and app.content.status == 'ok' and (app.content.response.config | from_json).enableBlocking | default(true) != enabled }}"
       - action: rest_command.technitium_app_set
         data:
           config: "{{ dict(app.content.response.config | from_json, enableBlocking=enabled) }}"

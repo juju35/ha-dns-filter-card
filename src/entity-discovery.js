@@ -212,6 +212,9 @@ export const protectionOf = (hass, dev) => {
   return { id, state: NO_VALUE.has(s.state) ? s.state : s.state === "on" ? "on" : "off" };
 };
 
+// A binary sensor as `entities.protection` tells the state and nothing more: no pause, no resume, no toggle.
+export const readOnly = (id) => String(id || "").startsWith("binary_sensor.");
+
 // Versions shown in the footer: Pi-hole's three update entities carry the installed versions of Core, FTL and the
 // web interface; AdGuard Home's update entity and the device carry the AdGuard Home version.
 export const versionsOf = (hass, dev) => {

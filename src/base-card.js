@@ -4,7 +4,7 @@
 import { ICONS } from "./core.js";
 import { BRAND_NAMES, BRAND_SITES, NO_VALUE, esc, fmtInt, fmtLang, fmtMs, fmtPct, fmtShort, headerIcon, num, svgIcon, t, webUrl } from "./helpers.js";
 import { BANNER_STYLE, dnsfIsNight, dnsfSceneSvg, textWidth } from "./illustrated-header.js";
-import { ADVANCED_BLOCKING, discover, protectionOf, versionsOf, withAdvanced, withEntities } from "./entity-discovery.js";
+import { ADVANCED_BLOCKING, discover, protectionOf, readOnly, versionsOf, withAdvanced, withEntities } from "./entity-discovery.js";
 import { fireMoreInfo, morph, sameSig } from "./dom-patching.js";
 import { HIST_REFRESH, HIST_WINDOW, histPoints } from "./history.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, PAUSE_MINUTES, hms, isOutside, watchOutside } from "./styles.js";
@@ -174,7 +174,7 @@ export class DnsFilterBase extends HTMLElement {
   _protectionClick() {
     const dev = this._dev();
     const s = this._s(dev.e.protection);
-    if (!s || s.state === "unavailable") return;
+    if (!s || s.state === "unavailable" || readOnly(dev.e.protection)) return;
     if (dev.brand === "adguard") return this._toggle(dev.e.protection);
     if (s.state === "on") this._openPause();
     else this._resume();
@@ -351,7 +351,7 @@ export class DnsFilterBase extends HTMLElement {
   // Tooltip of the status pill: what a click does (the state itself is the pill's text).
   _statusAction(dev, status) {
     if (!status.id) return `${status.text} · ${this._t(status.state)}`;
-    if (NO_VALUE.has(status.state)) return status.text;
+    if (NO_VALUE.has(status.state) || readOnly(dev.e.protection)) return status.text;
     if (dev.brand === "adguard") return `${status.text} · ${this._t(status.state === "on" ? "protection_off" : "protection_on")}`;
     return `${status.text} · ${this._t(status.state === "on" ? "pause" : "resume")}`;
   }
@@ -365,8 +365,9 @@ export class DnsFilterBase extends HTMLElement {
     const href = webUrl(c.url) || webUrl(dev.info?.url) || BRAND_SITES[dev.brand];
     const title = webUrl(c.url) || webUrl(dev.info?.url) ? this._t("open_ui") : this._t("open_brand").replace("{brand}", BRAND_NAMES[dev.brand]);
     const link = `<a class="brand-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(title)}">${headerIcon(status?.cls ?? "na", dev.brand)}</a>`;
+    const acts = status?.id && !readOnly(dev.e.protection);
     const chip = status
-      ? `<span class="chip ${status.id ? "clickable " : ""}${status.cls}"${status.id ? ' role="button" tabindex="0" data-action="protection"' : ""} title="${esc(this._statusAction(dev, status))}" aria-label="${esc(
+      ? `<span class="chip ${acts ? "clickable " : ""}${status.cls}"${acts ? ' role="button" tabindex="0" data-action="protection"' : ""} title="${esc(this._statusAction(dev, status))}" aria-label="${esc(
           status.text
         )}"><span class="dot"></span><span class="txt">${esc(status.text)}</span></span>`
       : "";
