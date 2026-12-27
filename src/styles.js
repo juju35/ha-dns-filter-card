@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 export const BASE_STYLE = `
-  :host { --dnsf-accent: #4f7fd9; --dnsf-ok: var(--success-color, #43a047); --dnsf-warn: var(--warning-color, #ffa600);
+  :host { display: block; --dnsf-accent: #4f7fd9; --dnsf-ok: var(--success-color, #43a047); --dnsf-warn: var(--warning-color, #ffa600);
           --dnsf-crit: var(--error-color, #db4437); --dnsf-na: var(--disabled-text-color, #9e9e9e); --dnsf-info: var(--info-color, #039be5); }
   ha-card { overflow: hidden; position: relative; container: dnsf-card / inline-size; }
   /* A size container has no width of its own content: in a parent that sizes to its content (inline-block, grid auto
