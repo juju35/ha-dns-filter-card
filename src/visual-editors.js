@@ -112,7 +112,7 @@ export class DnsFilterEditorBase extends HTMLElement {
 
 export class DnsFilterCardEditor extends DnsFilterEditorBase {
   static get toggles() {
-    return ["illustration", "show_title", "show_subtitle", "show_stats", "show_details", "show_switches", "show_history", "show_versions"];
+    return ["illustration", "animations", "show_title", "show_subtitle", "show_stats", "show_details", "show_switches", "show_history", "show_versions"];
   }
 }
 
