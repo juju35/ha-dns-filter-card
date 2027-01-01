@@ -62,6 +62,7 @@ export default {
   zoom_helper: "A minikártyát teljes kártyára váltja és vissza",
   language: "Nyelv",
   lang_auto: "Automatikus",
+  animations: "Animációk",
   illustration: "Animált illusztráció",
   illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",
